@@ -11,4 +11,4 @@ ls -d /tmp/sdk/android-14 /tmp/sdk/android-36 >/dev/null
   echo "SDK_JAR=/tmp/sdk/android-36/android.jar"
   echo "JDK_BIN=${JAVA_HOME}/bin"
 } >> "$GITHUB_ENV"
-aapt2 version | head -1
+ /tmp/sdk/android-14/aapt2 version | head -1
