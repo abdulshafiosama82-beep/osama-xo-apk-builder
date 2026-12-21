@@ -1,0 +1,68 @@
+name: build-apk
+
+on:
+  repository_dispatch:
+    types: [build-apk]
+  workflow_dispatch:
+    inputs:
+      payload_json:
+        description: 'payload JSON (the whole builder payload object)'
+        required: false
+      payload_url:
+        description: 'builder request URL (https://bani-ai-api.../p/bani-app-XXXX)'
+        required: false
+      build_id:
+        description: 'client build id (used as the release tag)'
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve payload
+        env:
+          CLIENT_PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+          INPUT_JSON: ${{ github.event.inputs.payload_json }}
+          INPUT_URL: ${{ github.event.inputs.payload_url }}
+          INPUT_ID: ${{ github.event.inputs.build_id }}
+        run: python3 scripts/resolve_payload.py
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android build tools
+        run: bash scripts/install_tools.sh
+
+      - name: Restore signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+        run: bash scripts/restore_keystore.sh
+
+      - name: Build APK
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/signing/osama-apps.jks
+          KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+          KEYSTORE_ALIAS: ${{ secrets.SIGNING_KEYSTORE_ALIAS }}
+        run: python3 make_apk.py --config payload.json --outdir out | tee build-result.json
+
+      - name: Publish release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/publish_release.sh
+
+      - name: Summary
+        run: cat summary.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: out/*.apk
+          if-no-files-found: error
