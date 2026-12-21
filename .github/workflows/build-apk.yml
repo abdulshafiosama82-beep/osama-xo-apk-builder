@@ -51,7 +51,9 @@ jobs:
           KEYSTORE_PATH: ${{ github.workspace }}/signing/osama-apps.jks
           KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
           KEYSTORE_ALIAS: ${{ secrets.SIGNING_KEYSTORE_ALIAS }}
-        run: python3 make_apk.py --config payload.json --outdir out | tee build-result.json
+        run: |
+          set -o pipefail
+          python3 make_apk.py --config payload.json --outdir out | tee build-result.json
 
       - name: Publish release asset
         env:

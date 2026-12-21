@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 mkdir -p /tmp/sdk && cd /tmp/sdk
+python3 -m pip install --quiet --disable-pip-version-check pillow
 curl -sSL -o bt.zip   https://dl.google.com/android/repository/build-tools_r34-linux.zip
 curl -sSL -o plat.zip https://dl.google.com/android/repository/platform-36_r02.zip
 unzip -q -o bt.zip
