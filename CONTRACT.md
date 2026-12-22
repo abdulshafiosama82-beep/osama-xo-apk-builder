@@ -128,6 +128,35 @@ Each module asks its Android runtime permission first, behind an Arabic dialog t
 | `vibrate` | — | `Vibrator` |
 | `device` | — | `Build`, `BatteryManager` |
 
+
+## 4b. Back button and freshness (shell behaviour)
+
+Hardware back does **not** walk WebView history. The shell evaluates
+
+```js
+window.baniBack() === true
+```
+
+and only calls `finish()` when the page returns anything other than `true` (including when
+`baniBack` is not defined). The page owns the navigation order — panel → editor/preview →
+project → home — so every generated app should define:
+
+```js
+window.baniBack = function () {
+  // close the top-most thing; return true if you handled it
+  return false; // nothing left to close: the app exits
+};
+```
+
+Freshness: the shell loads `file:///android_asset/www/<startFile>` on every launch, sets
+`WebSettings.LOAD_NO_CACHE`, and calls `clearCache(true)` + `clearHistory()` before loading, so it
+never lands on a stale cached page or restores the last preview. WebView state is never saved or
+restored. `localStorage`/DOM storage is left intact on purpose — apps that save data (the
+calculator, for one) keep it.
+
+Updating an installed app needs a higher `versionCode` in the payload; the same signing key makes
+the new APK install over the old one.
+
 ## 5. Adding a module
 
 1. `make_apk.py`: add its permissions to `MODULE_PERMS`.
