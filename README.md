@@ -32,3 +32,16 @@ The repo is private, so downloading the asset needs a token — that token belon
 | `SIGNING_KEYSTORE_ALIAS` | `osamaapps` |
 
 The keystore is never committed.
+
+## Public download links
+
+Every build also publishes its APK to the public releases-only repo
+`abdulshafiosama82-beep/Osama102006-` (secret `PUBLIC_RELEASES_TOKEN`, step
+"Publish public download"). The phone downloads from there with no login and no Drive-style warning:
+
+```
+https://github.com/abdulshafiosama82-beep/Osama102006-/releases/download/<tag>/<packageId>-<version>.apk
+```
+
+`<tag>` is `b-<build id>`. The repo holds releases only: no source, no secrets.
+The keystore stays in this repo's Actions secrets and is never committed.
