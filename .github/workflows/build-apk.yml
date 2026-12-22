@@ -63,7 +63,7 @@ jobs:
       - name: Publish public download (no login, no warning page)
         env:
           GH_TOKEN: ${{ secrets.PUBLIC_RELEASES_TOKEN }}
-          PUBLIC_REPO: abdulshafiosama82-beep/osama-xo-apk-releases
+          PUBLIC_REPO: abdulshafiosama82-beep/Osama102006-
         run: |
           if [ -z "${GH_TOKEN:-}" ]; then echo "PUBLIC_RELEASES_TOKEN not set - skipping public copy"; exit 0; fi
           TOKEN_FILE=$(mktemp); printf '%s' "$GH_TOKEN" > "$TOKEN_FILE"

@@ -3,7 +3,7 @@
 #   GITHUB_TOKEN_FILE=... ./scripts/publish_public_release.sh <tag> <apk> [title] [notes]
 set -euo pipefail
 TAG="${1:?tag}"; APK="${2:?apk path}"; TITLE="${3:-$TAG}"; NOTES="${4:-signed APK}"
-PUBLIC_REPO="${PUBLIC_REPO:-abdulshafiosama82-beep/osama-xo-apk-releases}"
+PUBLIC_REPO="${PUBLIC_REPO:-abdulshafiosama82-beep/Osama102006-}"
 TOKEN_FILE="${GITHUB_TOKEN_FILE:?set GITHUB_TOKEN_FILE}"
 TOKEN=$(tr -d '\n\r' < "$TOKEN_FILE")
 [ -f "$APK" ] || { echo "no such apk: $APK"; exit 1; }
