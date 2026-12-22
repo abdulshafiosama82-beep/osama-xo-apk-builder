@@ -60,6 +60,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/publish_release.sh
 
+      - name: Publish public download (no login, no warning page)
+        env:
+          GH_TOKEN: ${{ secrets.PUBLIC_RELEASES_TOKEN }}
+          PUBLIC_REPO: abdulshafiosama82-beep/osama-xo-apk-releases
+        run: |
+          if [ -z "${GH_TOKEN:-}" ]; then echo "PUBLIC_RELEASES_TOKEN not set - skipping public copy"; exit 0; fi
+          TOKEN_FILE=$(mktemp); printf '%s' "$GH_TOKEN" > "$TOKEN_FILE"
+          GITHUB_TOKEN_FILE="$TOKEN_FILE" bash scripts/publish_public_release.sh "b-$(cat build_id.txt)" "$(ls out/*.apk | head -1)" "$(python3 -c 'import json;r=json.load(open("build-result.json"));print(r["name"]+" "+r["versionName"])')" "build $(cat build_id.txt)" | tee -a summary.md
+          rm -f "$TOKEN_FILE"
+
       - name: Summary
         run: cat summary.md >> "$GITHUB_STEP_SUMMARY" || true
 
