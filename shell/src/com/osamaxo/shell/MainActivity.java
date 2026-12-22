@@ -35,6 +35,7 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.ValueCallback;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
@@ -80,6 +81,10 @@ public class MainActivity extends Activity {
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
         s.setTextZoom(100);
+        // never land on a stale page: assets are always re-read, no HTTP/back-forward cache
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        web.clearCache(true);
+        web.clearHistory();
 
         web.addJavascriptInterface(new Bridge(), "__OsamaBridge");
         web.setWebChromeClient(new WebChromeClient());
@@ -105,11 +110,18 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (Config.BACK_BUTTON && web != null && web.canGoBack()) {
-            web.goBack();
+        if (!Config.BACK_BUTTON || web == null) {
+            super.onBackPressed();
             return;
         }
-        super.onBackPressed();
+        // The page owns the navigation order (panel -> editor -> project -> home).
+        // It answers true when it handled the press; false (or no baniBack) means leave the app.
+        final String js = "(function(){try{if(typeof window.baniBack!=='function')return false;return window.baniBack()===true;}catch(e){return false;}})()";
+        web.evaluateJavascript(js, new ValueCallback<String>() {
+            @Override public void onReceiveValue(String value) {
+                if (!"true".equals(value)) finish();
+            }
+        });
     }
 
     @Override
